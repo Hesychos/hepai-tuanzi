@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>合拍小团子 · 双人合作闯关</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- 顶部 HUD（游戏中显示） -->
+    <header id="hud" class="hidden">
+      <div class="hud-left">
+        <span id="hud-level" class="pill pill-level">第1关 · 糖果启程</span>
+        <span id="hud-role" class="pill pill-role">方向手</span>
+      </div>
+      <div class="hud-center">
+        <span id="hud-partner-keys" class="pill pill-keys">搭档按键：待机</span>
+      </div>
+      <div class="hud-right">
+        <span id="hud-timer" class="pill">00:00</span>
+        <span id="hud-fails" class="pill pill-fail">失误 0</span>
+        <button id="btn-mute" class="icon-btn" title="音效开关" aria-label="音效开关">🔊</button>
+        <button id="btn-exit" class="icon-btn" title="返回大厅" aria-label="返回大厅">🏠</button>
+      </div>
+    </header>
+
+    <!-- 游戏主画布 -->
+    <main id="stage-wrap">
+      <canvas id="game-canvas" width="860" height="450"></canvas>
+
+      <!-- 关卡过关横幅 -->
+      <div id="banner" class="banner hidden"></div>
+
+      <!-- 竖屏提示（仅在手机竖屏游戏中轻提示，可关闭） -->
+      <div id="rotate-tip" class="rotate-tip hidden">
+        <span>📱 横屏玩按键更大更顺手哦！</span>
+        <button id="btn-hide-rotate">知道了</button>
+      </div>
+    </main>
+
+    <!-- 触控按键区（游戏中显示，根据角色动态切换） -->
+    <section id="touch-controls" class="hidden">
+      <!-- 玩家1：方向手（两个超大独立按住按钮） -->
+      <div id="pad-dir" class="pad-group pad-dir hidden">
+        <button class="ctrl-btn btn-left" data-key="left">
+          <span class="btn-arrow">←</span>
+          <span class="btn-label">左移</span>
+        </button>
+        <button class="ctrl-btn btn-right" data-key="right">
+          <span class="btn-arrow">→</span>
+          <span class="btn-label">右移</span>
+        </button>
+      </div>
+
+      <!-- 玩家2：动作手（按住蹲下、按住趴下/滑铲、长按高跳） -->
+      <div id="pad-act" class="pad-group pad-act hidden">
+        <div class="act-left">
+          <button class="ctrl-btn btn-crouch" data-key="crouch">
+            <span class="btn-arrow">⬇️</span>
+            <span class="btn-label">按住蹲下</span>
+          </button>
+          <button class="ctrl-btn btn-prone" data-key="prone">
+            <span class="btn-arrow">💨</span>
+            <span class="btn-label">按住趴下/滑铲</span>
+          </button>
+        </div>
+        <div class="act-right">
+          <button class="ctrl-btn btn-jump" data-key="jump">
+            <span class="btn-arrow">⬆️</span>
+            <span class="btn-label">跳跃（长按高跳）</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 本地单机试玩模式（左手方向 + 右手动作） -->
+      <div id="pad-local" class="pad-group pad-local hidden">
+        <div class="local-left">
+          <button class="ctrl-btn btn-left compact" data-key="left">←</button>
+          <button class="ctrl-btn btn-right compact" data-key="right">→</button>
+        </div>
+        <div class="local-right">
+          <button class="ctrl-btn btn-crouch compact" data-key="crouch">蹲</button>
+          <button class="ctrl-btn btn-prone compact" data-key="prone">趴</button>
+          <button class="ctrl-btn btn-jump compact" data-key="jump">跳</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 首页 / 联机菜单弹窗 -->
+    <div id="screen-home" class="overlay">
+      <div class="card home-card">
+        <div class="title-badge">糖果实验室 · 免登录双机联机</div>
+        <h1>🍡 合拍小团子</h1>
+        <p class="subtitle">一人控制左右方向，一人控制跳 / 蹲 / 滑铲趴下<br />两台手机合作帮小团子闯过 4 大关卡！</p>
+
+        <div class="action-row">
+          <button id="btn-create-room" class="primary-btn">✨ 创建双人房间</button>
+        </div>
+
+        <div class="join-box">
+          <input id="input-room-code" type="text" inputmode="numeric" maxlength="6" placeholder="输入4位房间号（如 5284）" autocomplete="off" />
+          <button id="btn-join-room" class="secondary-btn">加入房间</button>
+        </div>
+
+        <div class="divider"><span>或者先自己体验手感</span></div>
+        <button id="btn-local-play" class="ghost-btn">🎮 单机 / 同屏试玩模式（支持键盘与触控）</button>
+        <p id="home-error" class="error-text hidden"></p>
+      </div>
+    </div>
+
+    <!-- 联机大厅弹窗 -->
+    <div id="screen-lobby" class="overlay hidden">
+      <div class="card lobby-card">
+        <div class="lobby-header">
+          <div>
+            <div class="mini-label">房间号（免登录直连）</div>
+            <div id="lobby-room-code" class="room-code">----</div>
+          </div>
+          <button id="btn-copy-link" class="copy-btn">📋 复制邀请链接</button>
+        </div>
+
+        <div class="role-cards">
+          <div id="slot-dir" class="role-card">
+            <div class="role-icon">⬅️ ➡️</div>
+            <div class="role-title">方向手</div>
+            <div class="role-desc">超大 ← / → 按钮控制移动</div>
+            <div id="slot-dir-status" class="role-status">等待加入...</div>
+          </div>
+          <div id="slot-act" class="role-card">
+            <div class="role-icon">⬆️ ⬇️ 💨</div>
+            <div class="role-title">动作手</div>
+            <div class="role-desc">按住跳 / 蹲下 / 滑铲趴下</div>
+            <div id="slot-act-status" class="role-status">等待加入...</div>
+          </div>
+        </div>
+
+        <p id="lobby-hint" class="lobby-hint">把邀请链接发给好友（微信 / Safari 点开即进房）</p>
+
+        <div class="lobby-actions">
+          <button id="btn-swap-roles" class="secondary-btn hidden">⇄ 互换分工</button>
+          <button id="btn-start-game" class="primary-btn hidden" disabled>等待搭档加入 (1/2)</button>
+          <div id="guest-wait-msg" class="guest-wait hidden">等待房主点击开始闯关...</div>
+        </div>
+
+        <button id="btn-leave-room" class="text-btn">退出房间</button>
+      </div>
+    </div>
+
+    <!-- 通关结算弹窗 -->
+    <div id="screen-victory" class="overlay hidden">
+      <div class="card victory-card">
+        <div class="victory-medal" id="victory-grade">S</div>
+        <h2 id="victory-title">天作之合！</h2>
+        <p id="victory-desc" class="subtitle">你们默契十足，顺利带着小团子冲出糖果实验室！</p>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">总用时</div>
+            <div id="stat-time" class="stat-value">00:00</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">失误次数</div>
+            <div id="stat-fails" class="stat-value">0</div>
+          </div>
+        </div>
+        <div class="lobby-actions">
+          <button id="btn-replay-swap" class="secondary-btn">⇄ 互换分工再来一局</button>
+          <button id="btn-replay-same" class="primary-btn">🎉 再来一局</button>
+        </div>
+        <button id="btn-victory-home" class="text-btn">返回首页</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/game.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "hepai-tuanzi",
+  "version": "1.0.0",
+  "private": true,
+  "description": "合拍小团子 - 免登录双人双设备合作横版闯关游戏",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
