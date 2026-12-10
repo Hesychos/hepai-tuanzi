@@ -32,10 +32,13 @@ input {
 html, body {
   margin: 0;
   padding: 0;
+  position: fixed;
+  inset: 0;
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: linear-gradient(180deg, #bfe9ff 0%, #fff2d6 100%);
+  overscroll-behavior: none;
+  background: #bfe9ff;
   color: var(--ink);
   font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   touch-action: none;
@@ -45,63 +48,92 @@ html, body {
   display: none !important;
 }
 
+/* Lock entire app to fixed viewport to completely eliminate iOS Safari vertical jitter */
 #app {
-  position: relative;
-  width: 100vw;
-  height: 100dvh;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
+  padding-top: env(safe-area-inset-top);
   padding-left: env(safe-area-inset-left);
   padding-right: env(safe-area-inset-right);
   padding-bottom: env(safe-area-inset-bottom);
 }
 
-/* Top HUD */
+/* Fixed-height, non-wrapping HUD (no backdrop-filter for 60fps iOS Safari performance) */
 #hud {
   flex: 0 0 auto;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 6px 12px;
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(8px);
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  height: 68px;
+  padding: 5px 10px;
+  background: #fffafc;
   border-bottom: 2px solid rgba(255, 107, 157, 0.25);
   z-index: 10;
+  overflow: hidden;
 }
 
-.hud-left, .hud-center, .hud-right {
+.hud-row {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 6px;
-  flex-wrap: wrap;
+  height: 28px;
+  min-width: 0;
+  flex-wrap: nowrap;
+}
+
+.hud-tools {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
 }
 
 .pill {
   display: inline-flex;
   align-items: center;
-  padding: 4px 10px;
+  height: 24px;
+  padding: 0 9px;
   border-radius: 999px;
   font-size: 12px;
   font-weight: 700;
   background: #f5eef4;
   color: var(--ink);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.pill-mono {
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
 }
 
 .pill-level {
   background: #ffe3ee;
   color: #c73769;
+  flex: 0 1 auto;
 }
 
 .pill-role {
   background: #ddf6ec;
   color: #1c8560;
+  flex-shrink: 0;
 }
 
 .pill-keys {
   background: #e4f3ff;
   color: #1f74b3;
+  flex: 1 1 auto;
+  justify-content: flex-end;
+  max-width: 65%;
 }
 
 .pill-fail {
@@ -112,14 +144,20 @@ html, body {
 .icon-btn {
   border: none;
   background: #f5eef4;
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
-  font-size: 14px;
+  font-size: 13px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
+  padding: 0;
+}
+
+.icon-btn:active {
+  transform: scale(0.92);
 }
 
 /* Stage Canvas */
@@ -131,6 +169,8 @@ html, body {
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  background: #bfe9ff;
+  contain: layout paint size;
 }
 
 #game-canvas {
@@ -142,38 +182,33 @@ html, body {
 
 .banner {
   position: absolute;
-  top: 16%;
+  top: 12%;
   left: 50%;
   transform: translateX(-50%);
   background: rgba(255, 255, 255, 0.96);
   border: 3px solid var(--pink);
-  border-radius: 20px;
-  padding: 12px 24px;
-  font-size: 20px;
+  border-radius: 18px;
+  padding: 10px 20px;
+  font-size: 16px;
   font-weight: 800;
   color: var(--pink-dark);
   box-shadow: var(--shadow);
   text-align: center;
+  max-width: 90%;
   z-index: 15;
   pointer-events: none;
-  animation: popIn 0.25s ease-out;
-}
-
-@keyframes popIn {
-  from { transform: translate(-50%, -10px) scale(0.9); opacity: 0; }
-  to { transform: translate(-50%, 0) scale(1); opacity: 1; }
 }
 
 .rotate-tip {
   position: absolute;
-  bottom: 10px;
+  bottom: 8px;
   left: 50%;
   transform: translateX(-50%);
-  background: rgba(58, 46, 57, 0.88);
+  background: rgba(58, 46, 57, 0.85);
   color: #fff;
-  padding: 6px 12px;
+  padding: 5px 11px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 11px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -191,13 +226,16 @@ html, body {
   font-weight: 700;
 }
 
-/* Touch Controls Dock */
+/* Fixed-height Touch Controls Dock */
 #touch-controls {
   flex: 0 0 auto;
-  padding: 8px 12px 10px;
-  background: rgba(255, 255, 255, 0.92);
+  height: 116px;
+  padding: 10px 12px 12px;
+  background: #ffffff;
   border-top: 2px solid rgba(255, 107, 157, 0.22);
   z-index: 10;
+  display: flex;
+  align-items: stretch;
 }
 
 .pad-group {
@@ -207,21 +245,18 @@ html, body {
   display: flex;
   align-items: stretch;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
 }
 
-/* Huge independent Left/Right buttons for Player 1 */
 .pad-dir .ctrl-btn {
   flex: 1 1 50%;
-  min-height: 82px;
-  max-height: 112px;
+  height: 100%;
 }
 
-/* Action pad for Player 2 */
 .pad-act .act-left {
   flex: 1.25 1 0;
   display: flex;
-  gap: 10px;
+  gap: 8px;
 }
 
 .pad-act .act-right {
@@ -231,27 +266,26 @@ html, body {
 
 .pad-act .ctrl-btn {
   flex: 1 1 0;
-  min-height: 82px;
-  max-height: 112px;
+  height: 100%;
 }
 
-/* Local test pad */
 .pad-local .local-left,
 .pad-local .local-right {
   display: flex;
   gap: 8px;
+  align-items: stretch;
 }
 
 .pad-local .ctrl-btn.compact {
-  min-width: 62px;
-  height: 58px;
+  min-width: 56px;
+  height: 100%;
   font-size: 20px;
   padding: 0 10px;
 }
 
 .ctrl-btn {
   border: none;
-  border-radius: 20px;
+  border-radius: 18px;
   color: #fff;
   font-weight: 800;
   display: flex;
@@ -261,48 +295,37 @@ html, body {
   gap: 2px;
   cursor: pointer;
   touch-action: none;
-  transition: transform 0.05s ease, filter 0.05s ease;
-  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.16);
+  will-change: transform;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.16);
 }
 
 .ctrl-btn .btn-arrow {
-  font-size: 28px;
+  font-size: 26px;
   line-height: 1.05;
 }
 
 .ctrl-btn .btn-label {
-  font-size: 13px;
+  font-size: 12px;
   opacity: 0.96;
 }
 
 .ctrl-btn.pressed {
-  transform: translateY(4px) scale(0.98);
+  transform: translateY(3px) scale(0.98);
   box-shadow: 0 2px 0 rgba(0, 0, 0, 0.18);
   filter: brightness(1.08);
 }
 
-.btn-left {
-  background: linear-gradient(180deg, #5cc2ff, var(--sky-dark));
-}
-.btn-right {
-  background: linear-gradient(180deg, #52d9a9, var(--mint-dark));
-}
-.btn-crouch {
-  background: linear-gradient(180deg, #ffc852, var(--amber-dark));
-}
-.btn-prone {
-  background: linear-gradient(180deg, #a182ff, var(--purple-dark));
-}
-.btn-jump {
-  background: linear-gradient(180deg, #ff7eab, var(--pink-dark));
-}
+.btn-left { background: linear-gradient(180deg, #5cc2ff, var(--sky-dark)); }
+.btn-right { background: linear-gradient(180deg, #52d9a9, var(--mint-dark)); }
+.btn-crouch { background: linear-gradient(180deg, #ffc852, var(--amber-dark)); }
+.btn-prone { background: linear-gradient(180deg, #a182ff, var(--purple-dark)); }
+.btn-jump { background: linear-gradient(180deg, #ff7eab, var(--pink-dark)); }
 
 /* Overlays & Cards */
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(58, 46, 57, 0.45);
-  backdrop-filter: blur(6px);
+  background: rgba(58, 46, 57, 0.52);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -313,10 +336,10 @@ html, body {
 
 .card {
   width: 100%;
-  max-width: 460px;
+  max-width: 440px;
   background: var(--card);
-  border-radius: 26px;
-  padding: 24px 22px;
+  border-radius: 24px;
+  padding: 22px 20px;
   box-shadow: var(--shadow);
   text-align: center;
   border: 3px solid #ffe0ec;
@@ -335,19 +358,19 @@ html, body {
 
 h1 {
   margin: 4px 0 8px;
-  font-size: 30px;
+  font-size: 28px;
   color: var(--ink);
 }
 
 h2 {
-  margin: 6px 0;
-  font-size: 24px;
+  margin: 4px 0 6px;
+  font-size: 22px;
 }
 
 .subtitle {
-  margin: 0 0 18px;
+  margin: 0 0 16px;
   font-size: 14px;
-  line-height: 1.55;
+  line-height: 1.5;
   color: var(--muted);
 }
 
@@ -355,40 +378,63 @@ h2 {
   margin-bottom: 12px;
 }
 
-.primary-btn, .secondary-btn, .ghost-btn, .copy-btn, .text-btn {
+.local-btn-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.primary-btn, .secondary-btn, .save-btn, .danger-btn, .ghost-btn, .copy-btn, .text-btn {
   font-family: inherit;
   font-weight: 800;
   border-radius: 16px;
   cursor: pointer;
   border: none;
-  transition: transform 0.08s ease, opacity 0.12s ease;
 }
 
-.primary-btn:active, .secondary-btn:active, .ghost-btn:active, .copy-btn:active {
+.primary-btn:active, .secondary-btn:active, .save-btn:active, .danger-btn:active, .ghost-btn:active, .copy-btn:active {
   transform: scale(0.97);
 }
 
 .primary-btn {
   width: 100%;
-  padding: 14px 18px;
-  font-size: 16px;
+  padding: 13px 16px;
+  font-size: 15px;
   color: #fff;
   background: linear-gradient(180deg, #ff7eab, var(--pink-dark));
-  box-shadow: 0 5px 0 #c23968;
+  box-shadow: 0 4px 0 #c23968;
 }
 
-.primary-btn:disabled {
+.primary-btn:disabled, .save-btn:disabled {
   opacity: 0.55;
   cursor: not-allowed;
 }
 
 .secondary-btn {
-  padding: 12px 16px;
+  padding: 12px 14px;
   font-size: 14px;
   color: #fff;
   background: linear-gradient(180deg, #5cc2ff, var(--sky-dark));
   box-shadow: 0 4px 0 #1f78b8;
   white-space: nowrap;
+}
+
+.save-btn {
+  width: 100%;
+  padding: 12px 14px;
+  font-size: 14px;
+  color: #fff;
+  background: linear-gradient(180deg, #52d9a9, var(--mint-dark));
+  box-shadow: 0 4px 0 #1d8a64;
+}
+
+.danger-btn {
+  width: 100%;
+  padding: 12px 14px;
+  font-size: 14px;
+  color: #fff;
+  background: linear-gradient(180deg, #ff7b7b, #d93654);
+  box-shadow: 0 4px 0 #ab223c;
 }
 
 .ghost-btn {
@@ -410,13 +456,13 @@ h2 {
 .join-box {
   display: flex;
   gap: 8px;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 
 .join-box input {
   flex: 1 1 auto;
   min-width: 0;
-  padding: 12px 14px;
+  padding: 11px 12px;
   font-size: 16px;
   font-weight: 700;
   border: 2px solid #e7d9e4;
@@ -431,8 +477,7 @@ h2 {
 }
 
 .divider {
-  position: relative;
-  margin: 12px 0;
+  margin: 10px 0;
   font-size: 12px;
   color: #a696a4;
 }
@@ -452,8 +497,8 @@ h2 {
   background: #fff4f8;
   border: 2px dashed #ffb3ce;
   border-radius: 18px;
-  padding: 12px 14px;
-  margin-bottom: 14px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
   text-align: left;
 }
 
@@ -464,7 +509,7 @@ h2 {
 }
 
 .room-code {
-  font-size: 28px;
+  font-size: 26px;
   font-weight: 900;
   letter-spacing: 4px;
   color: var(--pink-dark);
@@ -475,7 +520,7 @@ h2 {
   background: #fff;
   color: var(--pink-dark);
   border: 2px solid #ffb3ce;
-  padding: 9px 12px;
+  padding: 8px 12px;
   font-size: 13px;
 }
 
@@ -483,14 +528,14 @@ h2 {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
 .role-card {
   background: #f9f5f8;
   border: 2px solid #eadde7;
-  border-radius: 18px;
-  padding: 12px 10px;
+  border-radius: 16px;
+  padding: 10px 8px;
 }
 
 .role-card.mine {
@@ -499,26 +544,26 @@ h2 {
 }
 
 .role-icon {
-  font-size: 20px;
-  margin-bottom: 4px;
+  font-size: 18px;
+  margin-bottom: 3px;
 }
 
 .role-title {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 800;
 }
 
 .role-desc {
   font-size: 11px;
   color: var(--muted);
-  margin: 4px 0 8px;
+  margin: 3px 0 6px;
 }
 
 .role-status {
   display: inline-block;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 800;
-  padding: 3px 9px;
+  padding: 3px 8px;
   border-radius: 999px;
   background: #ece3ea;
   color: var(--muted);
@@ -530,7 +575,7 @@ h2 {
 }
 
 .lobby-hint {
-  margin: 0 0 12px;
+  margin: 0 0 10px;
   font-size: 12px;
   color: var(--muted);
 }
@@ -538,11 +583,11 @@ h2 {
 .lobby-actions {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 9px;
 }
 
 .guest-wait {
-  padding: 12px;
+  padding: 11px;
   border-radius: 14px;
   background: #eef7ff;
   color: #2074b5;
@@ -552,25 +597,24 @@ h2 {
 
 /* Victory */
 .victory-medal {
-  width: 78px;
-  height: 78px;
+  width: 74px;
+  height: 74px;
   margin: 0 auto 8px;
   border-radius: 50%;
   background: linear-gradient(135deg, #ffe26a, #ff9933);
   color: #fff;
-  font-size: 36px;
+  font-size: 34px;
   font-weight: 900;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 6px 18px rgba(255, 153, 51, 0.4);
 }
 
 .stats-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
 }
 
 .stat-box {
@@ -594,18 +638,27 @@ h2 {
 /* Compact landscape adjustments for iPhone */
 @media (max-height: 460px) {
   #hud {
+    height: 40px;
+    flex-direction: row;
+    align-items: center;
     padding: 4px 10px;
   }
-  #touch-controls {
-    padding: 6px 10px 6px;
+  .hud-row-top {
+    flex: 1 1 auto;
   }
-  .pad-dir .ctrl-btn,
-  .pad-act .ctrl-btn {
-    min-height: 62px;
-    max-height: 76px;
+  .hud-row-sub {
+    flex: 0 0 auto;
+    gap: 6px;
+  }
+  .pill-keys {
+    max-width: 170px;
+  }
+  #touch-controls {
+    height: 78px;
+    padding: 6px 10px 8px;
   }
   .ctrl-btn .btn-arrow {
-    font-size: 22px;
+    font-size: 20px;
   }
   .ctrl-btn .btn-label {
     font-size: 11px;

@@ -12,6 +12,7 @@ export const LEVELS = [
     subtitle: "熟悉分工：方向手带路，动作手负责跳和蹲！",
     width: 2050,
     spawn: { x: 80, y: 330 },
+    checkpoint: { x: 920, y: 380 },
     goal: { x: 1870, y: 380 },
     theme: { skyTop: "#bfe9ff", skyBottom: "#fff2d6", hillA: "#ffd0e0", hillB: "#c8f2dc" },
     signs: [
@@ -43,6 +44,7 @@ export const LEVELS = [
     subtitle: "跑起来按住「趴下」帅气滑铲，贴地钻过红激光！",
     width: 2360,
     spawn: { x: 80, y: 330 },
+    checkpoint: { x: 1210, y: 380 },
     goal: { x: 2180, y: 380 },
     theme: { skyTop: "#c8e4ff", skyBottom: "#ffe5f0", hillA: "#d8ccff", hillB: "#ffe0b8" },
     signs: [
@@ -76,6 +78,7 @@ export const LEVELS = [
     subtitle: "搭上发条移动平台，高低障碍交替来袭！",
     width: 2560,
     spawn: { x: 75, y: 330 },
+    checkpoint: { x: 960, y: 380 },
     goal: { x: 2385, y: 380 },
     theme: { skyTop: "#d4f1ff", skyBottom: "#fff5cc", hillA: "#b8f0d8", hillB: "#ffd2c2" },
     signs: [
@@ -112,6 +115,7 @@ export const LEVELS = [
     subtitle: "跳、蹲、滑铲、躲激光全上阵，冲向彩虹终点！",
     width: 2880,
     spawn: { x: 75, y: 330 },
+    checkpoint: { x: 1215, y: 380 },
     goal: { x: 2710, y: 380 },
     theme: { skyTop: "#ffd6ec", skyBottom: "#dff6ff", hillA: "#c9d4ff", hillB: "#ffe6b3" },
     signs: [

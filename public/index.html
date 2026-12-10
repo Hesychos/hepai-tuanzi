@@ -10,20 +10,22 @@
 </head>
 <body>
   <div id="app">
-    <!-- 顶部 HUD（游戏中显示） -->
+    <!-- 顶部固定高度 HUD（不换行、不抖动） -->
     <header id="hud" class="hidden">
-      <div class="hud-left">
+      <div class="hud-row hud-row-top">
         <span id="hud-level" class="pill pill-level">第1关 · 糖果启程</span>
+        <div class="hud-tools">
+          <span id="hud-timer" class="pill pill-mono">00:00</span>
+          <span id="hud-fails" class="pill pill-fail pill-mono">失误 0</span>
+          <button id="btn-save" class="icon-btn" title="保存进度" aria-label="保存进度">💾</button>
+          <button id="btn-reset" class="icon-btn" title="复位" aria-label="复位">🔄</button>
+          <button id="btn-mute" class="icon-btn" title="音效开关" aria-label="音效开关">🔊</button>
+          <button id="btn-exit" class="icon-btn" title="返回大厅" aria-label="返回大厅">🏠</button>
+        </div>
+      </div>
+      <div class="hud-row hud-row-sub">
         <span id="hud-role" class="pill pill-role">方向手</span>
-      </div>
-      <div class="hud-center">
-        <span id="hud-partner-keys" class="pill pill-keys">搭档按键：待机</span>
-      </div>
-      <div class="hud-right">
-        <span id="hud-timer" class="pill">00:00</span>
-        <span id="hud-fails" class="pill pill-fail">失误 0</span>
-        <button id="btn-mute" class="icon-btn" title="音效开关" aria-label="音效开关">🔊</button>
-        <button id="btn-exit" class="icon-btn" title="返回大厅" aria-label="返回大厅">🏠</button>
+        <span id="hud-partner-keys" class="pill pill-keys">动作：待机</span>
       </div>
     </header>
 
@@ -31,17 +33,17 @@
     <main id="stage-wrap">
       <canvas id="game-canvas" width="860" height="450"></canvas>
 
-      <!-- 关卡过关横幅 -->
+      <!-- 关卡过关/存档提示横幅 -->
       <div id="banner" class="banner hidden"></div>
 
-      <!-- 竖屏提示（仅在手机竖屏游戏中轻提示，可关闭） -->
+      <!-- 竖屏轻提示（不占布局高度，悬浮在画布底部） -->
       <div id="rotate-tip" class="rotate-tip hidden">
-        <span>📱 横屏玩按键更大更顺手哦！</span>
+        <span>📱 横屏视野更大，竖屏也可顺畅游玩</span>
         <button id="btn-hide-rotate">知道了</button>
       </div>
     </main>
 
-    <!-- 触控按键区（游戏中显示，根据角色动态切换） -->
+    <!-- 触控按键区（固定高度，防抖动） -->
     <section id="touch-controls" class="hidden">
       <!-- 玩家1：方向手（两个超大独立按住按钮） -->
       <div id="pad-dir" class="pad-group pad-dir hidden">
@@ -64,13 +66,13 @@
           </button>
           <button class="ctrl-btn btn-prone" data-key="prone">
             <span class="btn-arrow">💨</span>
-            <span class="btn-label">按住趴下/滑铲</span>
+            <span class="btn-label">按住趴下</span>
           </button>
         </div>
         <div class="act-right">
           <button class="ctrl-btn btn-jump" data-key="jump">
             <span class="btn-arrow">⬆️</span>
-            <span class="btn-label">跳跃（长按高跳）</span>
+            <span class="btn-label">跳跃</span>
           </button>
         </div>
       </div>
@@ -106,7 +108,10 @@
         </div>
 
         <div class="divider"><span>或者先自己体验手感</span></div>
-        <button id="btn-local-play" class="ghost-btn">🎮 单机 / 同屏试玩模式（支持键盘与触控）</button>
+        <div class="local-btn-stack">
+          <button id="btn-local-continue" class="save-btn hidden">📂 继续上次存档（单机）</button>
+          <button id="btn-local-play" class="ghost-btn">🎮 单机 / 同屏试玩模式（第1关开始）</button>
+        </div>
         <p id="home-error" class="error-text hidden"></p>
       </div>
     </div>
@@ -141,11 +146,26 @@
 
         <div class="lobby-actions">
           <button id="btn-swap-roles" class="secondary-btn hidden">⇄ 互换分工</button>
+          <button id="btn-start-saved" class="save-btn hidden" disabled>📂 读取存档继续闯关</button>
           <button id="btn-start-game" class="primary-btn hidden" disabled>等待搭档加入 (1/2)</button>
           <div id="guest-wait-msg" class="guest-wait hidden">等待房主点击开始闯关...</div>
         </div>
 
         <button id="btn-leave-room" class="text-btn">退出房间</button>
+      </div>
+    </div>
+
+    <!-- 复位菜单弹窗 -->
+    <div id="modal-reset" class="overlay hidden">
+      <div class="card reset-card">
+        <h2>🔄 复位小团子</h2>
+        <p class="subtitle">选择你要复位的方式（双人联机将同步生效）</p>
+        <div class="lobby-actions">
+          <button id="btn-reset-checkpoint" class="primary-btn">↩️ 复位到当前存档点</button>
+          <button id="btn-reset-level" class="secondary-btn">🔁 从本关起点重来</button>
+          <button id="btn-reset-all" class="danger-btn">🗑️ 复位整局（第1关重头开始）</button>
+        </div>
+        <button id="btn-reset-cancel" class="text-btn">取消</button>
       </div>
     </div>
 

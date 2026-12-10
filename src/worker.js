@@ -154,6 +154,17 @@ export class GameRoom extends DurableObject {
         this.broadcast({
           type: "game_start",
           levelIndex: Number.isInteger(msg.levelIndex) ? msg.levelIndex : 0,
+          saveData: msg.saveData || null,
+        });
+        break;
+      }
+
+      case "action_req": {
+        // Either player can request reset or save; relay to host/everyone
+        this.broadcast({
+          type: "action_req",
+          action: msg.action,
+          fromRole: att.role,
         });
         break;
       }
